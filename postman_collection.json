@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Firebase Push Notification API",
+    "description": "Collection for Firebase Push Notification API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Root",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Check if the server is running"
+      },
+      "response": []
+    },
+    {
+      "name": "Send Notification to Devices",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/notifications/send",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "notifications", "send"]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tokens\": [\"device_token_1\", \"device_token_2\"],\n  \"notification\": {\n    \"title\": \"Notification Title\",\n    \"body\": \"Notification body message\",\n    \"imageUrl\": \"https://example.com/image.jpg\"\n  },\n  \"data\": {\n    \"key1\": \"value1\",\n    \"key2\": \"value2\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Send push notification to specific device tokens"
+      },
+      "response": []
+    },
+    {
+      "name": "Send Notification to Topic",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/api/notifications/send-to-topic",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "notifications", "send-to-topic"]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"topic\": \"news\",\n  \"notification\": {\n    \"title\": \"News Update\",\n    \"body\": \"Check out our latest news\",\n    \"imageUrl\": \"https://example.com/news-image.jpg\"\n  },\n  \"data\": {\n    \"type\": \"news\",\n    \"id\": \"12345\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Send push notification to a topic"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}

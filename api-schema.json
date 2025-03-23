@@ -1,0 +1,458 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Firebase Push Notification API",
+    "description": "API for sending various types of push notifications via Firebase Cloud Messaging",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Server status",
+        "description": "Check if the server is running",
+        "responses": {
+          "200": {
+            "description": "Server is running",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "Firebase Push Notification Server is running!"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/send": {
+      "post": {
+        "summary": "Send push notification to devices",
+        "description": "Send push notification to specific device tokens",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tokens", "notification"],
+                "properties": {
+                  "tokens": {
+                    "oneOf": [
+                      { "type": "string", "description": "FCM token of the device" },
+                      { 
+                        "type": "array", 
+                        "items": { "type": "string" },
+                        "description": "Array of FCM device tokens"
+                      }
+                    ]
+                  },
+                  "notification": {
+                    "type": "object",
+                    "required": ["title", "body"],
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Notification title"
+                      },
+                      "body": {
+                        "type": "string",
+                        "description": "Notification body"
+                      },
+                      "imageUrl": {
+                        "type": "string",
+                        "description": "Optional image URL for the notification"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "description": "Additional data to send with the notification",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "example": {
+                "tokens": ["device_token_1", "device_token_2"],
+                "notification": {
+                  "title": "New Message",
+                  "body": "You have received a new message",
+                  "imageUrl": "https://example.com/image.jpg"
+                },
+                "data": {
+                  "type": "message",
+                  "id": "12345"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Notifications sent successfully"
+                    },
+                    "results": {
+                      "type": "object",
+                      "properties": {
+                        "successCount": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "failureCount": {
+                          "type": "integer",
+                          "example": 0
+                        },
+                        "responses": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "success": {
+                                "type": "boolean"
+                              },
+                              "messageId": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "type": "object"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing required parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing required parameters: tokens and notification are required"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Failed to send notifications"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/send-to-topic": {
+      "post": {
+        "summary": "Send push notification to a topic",
+        "description": "Send push notification to all devices subscribed to a topic",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["topic", "notification"],
+                "properties": {
+                  "topic": {
+                    "type": "string",
+                    "description": "The topic to send notifications to"
+                  },
+                  "notification": {
+                    "type": "object",
+                    "required": ["title", "body"],
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Notification title"
+                      },
+                      "body": {
+                        "type": "string",
+                        "description": "Notification body"
+                      },
+                      "imageUrl": {
+                        "type": "string",
+                        "description": "Optional image URL for the notification"
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "description": "Additional data to send with the notification",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "example": {
+                "topic": "news",
+                "notification": {
+                  "title": "Breaking News",
+                  "body": "Check out the latest news update",
+                  "imageUrl": "https://example.com/news.jpg"
+                },
+                "data": {
+                  "category": "sports",
+                  "articleId": "67890"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notification to topic sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Notification to topic sent successfully"
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "example": "projects/myproject/messages/1234567890"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing required parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing required parameters: topic and notification are required"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Failed to send notification to topic"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/send-silent": {
+      "post": {
+        "summary": "Send silent push notification",
+        "description": "Send silent push notification for background processing without user alerts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tokens", "data"],
+                "properties": {
+                  "tokens": {
+                    "oneOf": [
+                      { "type": "string", "description": "FCM token of the device" },
+                      { 
+                        "type": "array", 
+                        "items": { "type": "string" },
+                        "description": "Array of FCM device tokens"
+                      }
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "description": "Data payload to trigger background processing",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "example": {
+                "tokens": ["device_token_1", "device_token_2"],
+                "data": {
+                  "type": "sync_data",
+                  "timestamp": "1625097600",
+                  "action": "refresh_content"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Silent notifications sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Silent notifications sent successfully"
+                    },
+                    "results": {
+                      "type": "object",
+                      "properties": {
+                        "successCount": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "failureCount": {
+                          "type": "integer",
+                          "example": 0
+                        },
+                        "responses": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "success": {
+                                "type": "boolean"
+                              },
+                              "messageId": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "type": "object"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing required parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing required parameters: tokens and data are required"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Failed to send silent notifications"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
